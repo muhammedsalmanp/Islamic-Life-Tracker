@@ -16,8 +16,8 @@ function App(){
  const overdue=data.prayers.filter(p=>p.status==='late');
  const now=new Date(); const time=now.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit'});
  const hijri=new Intl.DateTimeFormat('en-u-ca-islamic',{day:'numeric',month:'long',year:'numeric'}).format(now);
- const updatePrayer=(idx:number,kind:string)=>setData(d=>{const ps=d.prayers.map((p,i)=>i===idx?{...p,status:p.status==='late'?'late':'done',kind}:p);const late=d.prayers[idx].status==='late';const reward=late?0:kind.includes('Jamaath')?10:7;return {...d,prayers:ps,score:d.score+reward,earned:d.earned+reward,lost:d.lost+(late?0:0)}});
- const active=useMemo(()=>data.prayers.find(p=>p.status==='pending')||data.prayers.at(-1)!,[data.prayers]);
+ const updatePrayer=(idx:number,kind:string)=>setData(d=>{const late=d.prayers[idx].status==='late';const status:Prayer['status']=late?'late':'done';const ps:Prayer[]=d.prayers.map((p,i)=>i===idx?{...p,status,kind}:p);const reward=late?0:kind.includes('Jamaath')?10:7;return {...d,prayers:ps,score:d.score+reward,earned:d.earned+reward,lost:d.lost+(late?0:0)}});
+ const active=useMemo(()=>data.prayers.find(p=>p.status==='pending')||data.prayers[data.prayers.length-1],[data.prayers]);
  const addPages=()=>{const n=Math.max(1,Number(pages)||1),reward=n+2;setData(d=>({...d,readings:[...d.readings,{date:new Date().toISOString(),pages:n,surah}],score:d.score+reward,earned:d.earned+reward}));setPages('');setModal('');setTab('Quran')};
  const counter=(name:string,delta:number)=>setData(d=>{const val=Math.max(0,(d.counts[name]||0)+delta);let reward=delta>0&&val%100===0?5:0;return {...d,counts:{...d.counts,[name]:val},score:d.score+reward,earned:d.earned+reward}});
  const toggleTask=(name:string)=>setData(d=>{const value=!d.done[name],reward=value?5:-5;return {...d,done:{...d.done,[name]:value},score:d.score+reward,earned:d.earned+(value?5:0),lost:d.lost+(value?0:5)}});
